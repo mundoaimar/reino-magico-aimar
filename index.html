@@ -1,0 +1,508 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f8e9ff">
+  <meta name="description" content="Un reino mágico de cuentos, números, letras y colores para la princesa Aimar.">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%AD%90%3C/text%3E%3C/svg%3E">
+  <title>El Reino Mágico de la Princesa Aimar</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #4c3765;
+      --pink: #f6c8df;
+      --lavender: #e8d8ff;
+      --cream: #fff9e9;
+      --mint: #d4f1dc;
+      --gold: #ffd76f;
+      --shadow: 0 8px 22px #8065a322;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 15% 8%, #fff9d9 0, transparent 27%),
+        radial-gradient(ellipse at 85% 20%, #f6dff0 0, transparent 29%),
+        linear-gradient(160deg, #f7edff, #eaf6ff 65%, #fff4e2);
+      font-family: "Trebuchet MS", "Arial Rounded MT Bold", system-ui, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button { font: inherit; color: inherit; }
+    button:focus-visible { outline: 4px solid #8b6bd0; outline-offset: 4px; }
+    .app {
+      width: min(100%, 900px);
+      min-height: 100vh;
+      min-height: 100dvh;
+      margin: auto;
+      padding: max(12px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+      display: flex;
+      flex-direction: column;
+    }
+    .topbar { display: flex; align-items: center; justify-content: space-between; min-height: 58px; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 8px; font-size: clamp(17px, 4vw, 24px); font-weight: 900; }
+    .brand-star { color: #f2b82c; font-size: 28px; filter: drop-shadow(0 2px 1px #fff); }
+    .home-button, .sound-button {
+      min-width: 52px; min-height: 52px; border: 0; border-radius: 18px;
+      background: #fff; box-shadow: var(--shadow); font-size: 27px; cursor: pointer;
+    }
+    .sound-button { font-size: 22px; }
+    main { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+    .screen { width: 100%; margin: auto; text-align: center; animation: appear .35s ease-out both; }
+    @keyframes appear { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    h1, h2, p { margin-top: 0; }
+    h1 { font-size: clamp(28px, 7vw, 48px); line-height: 1.12; margin-bottom: 10px; }
+    h2 { font-size: clamp(23px, 5vw, 34px); margin: 0 0 12px; }
+    .welcome { max-width: 680px; margin-inline: auto; }
+    .fairy-scene { position: relative; width: min(56vw, 225px); margin: 0 auto 10px; }
+    .fairy { font-size: clamp(90px, 24vw, 145px); line-height: 1.1; filter: drop-shadow(0 8px 6px #9675b533); }
+    .fairy-glow { position: absolute; inset: 20%; z-index: -1; border-radius: 50%; background: #fff7c5; filter: blur(22px); }
+    .speech { font-size: clamp(17px, 4vw, 22px); line-height: 1.4; margin: 10px auto 20px; }
+    .primary-button, .secondary-button {
+      min-height: 72px; min-width: min(84vw, 290px); padding: 14px 24px;
+      border: 0; border-radius: 24px; background: linear-gradient(135deg, #f8c8e1, #e1d2ff);
+      box-shadow: 0 7px 0 #b994d6, var(--shadow); font-size: 23px; font-weight: 900;
+      cursor: pointer; touch-action: manipulation;
+    }
+    .primary-button:active, .secondary-button:active, .realm-button:active { transform: translateY(3px); }
+    .secondary-button { min-width: 68px; min-height: 68px; padding: 10px; background: #fff; box-shadow: var(--shadow); }
+    .realm-grid { width: min(100%, 650px); margin: 24px auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(10px, 3vw, 22px); }
+    .realm-button {
+      min-width: 80px; min-height: clamp(100px, 27vw, 170px); aspect-ratio: .95;
+      border: 3px solid #fff; border-radius: 32px; box-shadow: var(--shadow);
+      font-size: clamp(48px, 14vw, 86px); cursor: pointer; touch-action: manipulation;
+      transition: transform .16s ease;
+    }
+    .realm-button:nth-child(1) { background: linear-gradient(145deg, #ffe5ee, #ffc7da); }
+    .realm-button:nth-child(2) { background: linear-gradient(145deg, #e4ffe7, #c7efd1); }
+    .realm-button:nth-child(3) { background: linear-gradient(145deg, #eee3ff, #d9d1ff); }
+    .realm-button:hover { transform: translateY(-4px) rotate(-2deg); }
+    .realm-button:disabled { filter: grayscale(.6); opacity: .6; }
+    .shelf {
+      width: min(100%, 660px); margin: 10px auto 0; padding: 12px 16px;
+      border: 2px solid #fff; border-radius: 24px; background: #ffffff99;
+      box-shadow: var(--shadow);
+    }
+    .shelf-title { margin: 0 0 6px; font-size: 16px; font-weight: 900; }
+    .collection-items { min-height: 36px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; font-size: 28px; }
+    .empty-shelf { font-size: 15px; opacity: .78; align-self: center; }
+    .game-card {
+      width: min(100%, 720px); min-height: min(72vh, 620px); margin: auto; padding: clamp(16px, 4vw, 28px);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      border: 3px solid #fff; border-radius: 34px; background: #ffffffc9; box-shadow: var(--shadow);
+    }
+    .level-name { font-size: 16px; font-weight: 900; opacity: .78; margin-bottom: 6px; }
+    .progress { display: flex; gap: 9px; margin: 8px 0 18px; }
+    .progress-star { color: #e4d9eb; font-size: 25px; }
+    .progress-star.on { color: #f3ba36; filter: drop-shadow(0 2px 2px #c48c2744); }
+    .showcase { min-height: 180px; display: flex; align-items: center; justify-content: center; flex-direction: column; }
+    .showcase-emoji { font-size: clamp(92px, 24vw, 160px); line-height: 1.05; }
+    .showcase-label { font-size: clamp(28px, 7vw, 48px); font-weight: 1000; }
+    .illustration { font-size: clamp(45px, 12vw, 80px); }
+    .option-grid { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(75px, 1fr)); gap: 12px; margin: 10px 0 20px; }
+    .option {
+      min-height: clamp(88px, 22vw, 130px); border: 3px solid #fff; border-radius: 24px;
+      background: #f7efff; box-shadow: var(--shadow); font-size: clamp(32px, 10vw, 58px);
+      font-weight: 900; cursor: pointer; touch-action: manipulation;
+    }
+    .option.selected { animation: pop .42s ease; border-color: #ffe27d; }
+    .option.hint { animation: glow 1.2s ease-in-out 2; }
+    @keyframes pop { 50% { transform: scale(1.12); } }
+    @keyframes glow { 50% { box-shadow: 0 0 0 8px #ffdf78aa, 0 0 28px #ffca48; } }
+    .object-row { min-height: 110px; display: flex; align-content: center; justify-content: center; flex-wrap: wrap; gap: 3px; margin: 8px auto 10px; max-width: 500px; }
+    .count-object { font-size: clamp(25px, 6vw, 40px); line-height: 1.1; }
+    .message { min-height: 32px; margin: 0 0 12px; font-size: clamp(17px, 4vw, 21px); font-weight: 800; }
+    .mix-scene { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 12px auto 18px; }
+    .paint { width: clamp(52px, 15vw, 80px); height: clamp(52px, 15vw, 80px); border-radius: 50%; box-shadow: inset -7px -8px 12px #0002, 0 5px 12px #0002; }
+    .paint.plus { width: auto; height: auto; background: none; box-shadow: none; font-size: 36px; }
+    .paint-result { animation: mix .9s ease-in-out; }
+    @keyframes mix { 50% { transform: scale(1.25) rotate(10deg); } }
+    .reward { font-size: 64px; margin: 8px 0; animation: pop .55s ease; }
+    .screen-controls { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; }
+    .home-small { width: 50px; height: 50px; border: 0; border-radius: 16px; background: #fff; box-shadow: var(--shadow); font-size: 24px; cursor: pointer; }
+    .hint-text { opacity: .8; font-size: 15px; margin: 7px 0 0; }
+    .footer { padding-top: 9px; text-align: center; font-size: 13px; opacity: .68; }
+    .toast { position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); z-index: 3; max-width: 90vw; padding: 13px 20px; border-radius: 20px; background: #fff; box-shadow: var(--shadow); transform: translate(-50%, 140%); transition: transform .25s ease; font-weight: 900; text-align: center; }
+    .toast.show { transform: translate(-50%, 0); }
+    @media (max-width: 480px) {
+      .brand { font-size: 16px; }
+      .realm-grid { gap: 8px; }
+      .realm-button { min-height: 90px; border-radius: 24px; }
+      .game-card { border-radius: 25px; min-height: 60vh; }
+    }
+    @media (orientation: landscape) and (max-height: 560px) {
+      .app { padding-top: 6px; }
+      .topbar { min-height: 44px; }
+      .home-button, .sound-button { min-width: 44px; min-height: 44px; }
+      .welcome { display: grid; grid-template-columns: 180px 1fr; align-items: center; text-align: left; }
+      .welcome .fairy-scene { grid-row: span 3; width: 150px; margin: 0; }
+      .welcome .fairy { font-size: 104px; }
+      .welcome .speech { margin: 6px 0 12px; }
+      .realm-grid { margin: 10px auto; }
+      .realm-button { min-height: 90px; max-height: 115px; }
+      .shelf { margin-top: 3px; padding: 7px 12px; }
+      .game-card { min-height: 0; padding: 10px 18px; }
+      .showcase { min-height: 95px; }
+      .showcase-emoji { font-size: 75px; }
+      .option { min-height: 66px; }
+      .object-row { min-height: 55px; }
+      .progress { margin: 3px 0 8px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <button class="home-button" id="homeButton" aria-label="Volver al menú" title="Volver al menú" hidden>🏠</button>
+      <div class="brand"><span class="brand-star">✦</span><span>El Reino Mágico de Aimar</span></div>
+      <button class="sound-button" id="soundButton" aria-label="Repetir indicación" title="Repetir indicación">🔊</button>
+    </header>
+    <main id="main" aria-live="polite"></main>
+    <footer class="footer">Un reino de cuentos hecho con cariño ✨</footer>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script>
+    (() => {
+      "use strict";
+      const $ = (selector) => document.querySelector(selector);
+      const main = $("#main");
+      const homeButton = $("#homeButton");
+      const toast = $("#toast");
+      const STORE_KEY = "aimar-reino-magico-v1";
+      const fairy = "🧚‍♀️";
+      const realms = {
+        numbers: { name: "Números", icon: "🏰", levelNames: ["Las tres estrellas", "El cofre brillante", "La torre de diez", "El tesoro del bosque", "La corona real"], gifts: ["👑", "💎", "👗", "🪄", "🏵️"] },
+        letters: { name: "Letras", icon: "🌷", levelNames: ["Las vocales", "A, I, M y R", "El jardín de letras I", "El jardín de letras II", "El jardín de letras III", "El jardín de letras IV"], gifts: ["🌸", "📖", "🦋", "🎀", "🪷", "🧚"] },
+        colors: { name: "Colores", icon: "🌈", levelNames: ["Colores primarios", "Colores mágicos"], gifts: ["🎨", "👗"] }
+      };
+      const numberLevels = [[1,2,3],[4,5,6],[7,8,9,10],[11,12,13,14,15],[16,17,18,19,20]];
+      const colors = [
+        { id: "rojo", name: "rojo", emoji: "❤️", hex: "#f06475", file: "color_rojo.mp3" },
+        { id: "azul", name: "azul", emoji: "🦋", hex: "#62a7ed", file: "color_azul.mp3" },
+        { id: "amarillo", name: "amarillo", emoji: "⭐", hex: "#f8d34d", file: "color_amarillo.mp3" },
+        { id: "verde", name: "verde", emoji: "🐸", hex: "#62c582", file: "color_verde.mp3" },
+        { id: "naranja", name: "naranja", emoji: "🍊", hex: "#f39a51", file: "color_naranja.mp3" },
+        { id: "morado", name: "morado", emoji: "🦄", hex: "#a77be8", file: "color_morado.mp3" }
+      ];
+      const mixing = {
+        verde: ["amarillo", "azul"],
+        naranja: ["amarillo", "rojo"],
+        morado: ["rojo", "azul"]
+      };
+      const letterInfo = {
+        a:["avión","✈️"], b:["barco","⛵"], c:["casa","🏠"], d:["dado","🎲"], e:["estrella","⭐"],
+        f:["flor","🌸"], g:["gato","🐱"], h:["helado","🍦"], i:["iglesia","⛪"], j:["jirafa","🦒"],
+        k:["koala","🐨"], l:["luna","🌙"], m:["mariposa","🦋"], n:["nube","☁️"], ñ:["ñandú","🪶"],
+        o:["oso","🧸"], p:["pelota","⚽"], q:["queso","🧀"], r:["rana","🐸"], s:["sol","☀️"],
+        t:["tortuga","🐢"], u:["uvas","🍇"], v:["vaca","🐮"], w:["waffle","🧇"], x:["xilófono","🎼"],
+        y:["yoyo","🪀"], z:["zapato","👟"]
+      };
+      const vowels = ["a","e","i","o","u"];
+      const consonants = "bcdfghjklmnñpqrstvwxyz".split("");
+      const remainingLetters = consonants.filter((letter) => !["m", "r"].includes(letter));
+      const letterLevels = [
+        vowels,
+        ["a", "i", "m", "r"],
+        ...Array.from({ length: Math.ceil(remainingLetters.length / 5) }, (_, index) =>
+          remainingLetters.slice(index * 5, index * 5 + 5)
+        )
+      ];
+      const numberWords = ["cero","uno","dos","tres","cuatro","cinco","seis","siete","ocho","nueve","diez","once","doce","trece","catorce","quince","dieciséis","diecisiete","dieciocho","diecinueve","veinte"];
+      let progress = loadProgress();
+      let current = null;
+      let lastSpeech = null;
+      let audioElement = null;
+      let toastTimer = 0;
+
+      function loadProgress() {
+        const blank = { levels: { numbers: 0, letters: 0, colors: 0 }, stars: [], collection: [], review: [] };
+        try {
+          const data = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
+          if (!data || typeof data !== "object") return blank;
+          return {
+            levels: Object.assign(blank.levels, data.levels || {}),
+            stars: Array.isArray(data.stars) ? data.stars : [],
+            collection: Array.isArray(data.collection) ? data.collection : [],
+            review: Array.isArray(data.review) ? data.review : []
+          };
+        } catch (error) {
+          console.warn("No se pudo leer el progreso guardado.", error);
+          return blank;
+        }
+      }
+      function saveProgress() {
+        try { localStorage.setItem(STORE_KEY, JSON.stringify(progress)); }
+        catch (error) { console.warn("No se pudo guardar el progreso.", error); }
+      }
+      function speak(text, file) {
+        lastSpeech = { text, file };
+        if (audioElement) { audioElement.pause(); audioElement = null; }
+        if (file) {
+          const audio = new Audio(`audio/${file}`);
+          audioElement = audio;
+          let usedFallback = false;
+          const fallback = () => {
+            if (usedFallback) return;
+            usedFallback = true;
+            sayWithBrowser(text);
+          };
+          audio.addEventListener("error", fallback, { once: true });
+          audio.play().catch(fallback);
+          return;
+        }
+        sayWithBrowser(text);
+      }
+      function sayWithBrowser(text) {
+        if (!("speechSynthesis" in window)) return;
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        const voices = window.speechSynthesis.getVoices();
+        const voice = ["es-VE", "es-MX", "es-419"].map((lang) => voices.find((item) => item.lang.toLowerCase() === lang.toLowerCase() || item.lang.toLowerCase().startsWith(lang.toLowerCase() + "-"))).find(Boolean);
+        if (voice) utterance.voice = voice;
+        utterance.lang = voice ? voice.lang : "es-419";
+        utterance.rate = 0.85;
+        utterance.pitch = 1.08;
+        window.speechSynthesis.speak(utterance);
+      }
+      $("#soundButton").addEventListener("click", () => { if (lastSpeech) speak(lastSpeech.text, lastSpeech.file); else speak("¡Hola, princesa Aimar!", "bienvenida.mp3"); });
+      homeButton.addEventListener("click", showMenu);
+      function showToast(message) {
+        toast.textContent = message;
+        toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove("show"), 1800);
+      }
+      function setScreen(markup, showHome) {
+        main.innerHTML = markup;
+        homeButton.hidden = !showHome;
+      }
+      function showMenu() {
+        current = null;
+        setScreen(`
+          <section class="screen welcome">
+            <div class="fairy-scene" aria-hidden="true"><div class="fairy-glow"></div><div class="fairy">${fairy}</div></div>
+            <h1>¡Hola, princesa Aimar!</h1>
+            <p class="speech">Soy Estrellita. ¿Lista para una aventura mágica?</p>
+            <div class="realm-grid" aria-label="Elige una aventura">
+              <button class="realm-button" data-realm="numbers" aria-label="Aventura de números" title="Aventura de números">🏰</button>
+              <button class="realm-button" data-realm="letters" aria-label="Aventura de letras" title="Aventura de letras">🌷</button>
+              <button class="realm-button" data-realm="colors" aria-label="Aventura de colores" title="Aventura de colores">🌈</button>
+            </div>
+            <div class="shelf"><p class="shelf-title">El baúl mágico</p><div class="collection-items" id="collectionItems"></div></div>
+            ${progress.review.length ? '<button class="secondary-button" id="reviewButton" aria-label="Repasar una aventura">🌟</button>' : ""}
+          </section>`, false);
+        $("#collectionItems").innerHTML = progress.collection.length
+          ? progress.collection.map((item) => `<span title="${escapeHtml(item.name)}" aria-label="${escapeHtml(item.name)}">${item.icon}</span>`).join("")
+          : '<span class="empty-shelf">Tus regalitos aparecerán aquí ✨</span>';
+        main.querySelectorAll("[data-realm]").forEach((button) => button.addEventListener("click", () => startRealm(button.dataset.realm)));
+        const reviewButton = $("#reviewButton");
+        if (reviewButton) reviewButton.addEventListener("click", () => {
+          const [realm, level] = progress.review[0].split("-");
+          startRealm(realm, Number(level) - 1);
+        });
+        speak("¡Hola, princesa Aimar! Soy Estrellita. ¿Lista para una aventura mágica?", "bienvenida.mp3");
+      }
+      function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, (char) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[char]));
+      }
+      function levelsFor(realm) {
+        if (realm === "numbers") return numberLevels;
+        if (realm === "letters") return letterLevels;
+        return [["rojo","azul","amarillo"],["verde","naranja","morado"]];
+      }
+      function startRealm(realm, requestedLevel) {
+        const levels = levelsFor(realm);
+        let level = Number.isInteger(requestedLevel)
+          ? Math.max(0, Math.min(requestedLevel, levels.length - 1))
+          : Math.min(progress.levels[realm] || 0, levels.length - 1);
+        current = { realm, level, phase: "presentation", itemIndex: 0, practiceCount: 0, missionIndex: 0, attempts: 0, needsReview: false, correctAnswer: null };
+        renderPresentation();
+      }
+      function realmItems() { return levelsFor(current.realm)[current.level]; }
+      function itemDetails(id) {
+        if (current.realm === "numbers") return { label: numberWords[id], title: `${id}`, emoji: "✨", file: `numero_${id}.mp3`, id };
+        if (current.realm === "letters") {
+          const [word, emoji] = letterInfo[id];
+          return { label: `${id.toUpperCase()} de ${word}`, title: id.toUpperCase(), emoji, file: `${vowels.includes(id) ? "vocal" : "letra"}_${id}.mp3`, id };
+        }
+        const color = colors.find((entry) => entry.id === id);
+        return { label: color.name, title: color.name, emoji: color.emoji, file: color.file, id, hex: color.hex };
+      }
+      function levelHeader() {
+        const realm = realms[current.realm];
+        const title = current.realm === "numbers"
+          ? `Números ${numberLevels[current.level][0]} al ${numberLevels[current.level].at(-1)}`
+          : realm.levelNames[current.level];
+        const stars = current.missionIndex;
+        return `<div class="level-name">${realm.icon} ${title}</div><div class="progress" aria-label="${stars} de 3 estrellas"><span class="progress-star ${stars >= 1 ? "on" : ""}">★</span><span class="progress-star ${stars >= 2 ? "on" : ""}">★</span><span class="progress-star ${stars >= 3 ? "on" : ""}">★</span></div>`;
+      }
+      function renderPresentation() {
+        current.phase = "presentation";
+        const details = itemDetails(realmItems()[current.itemIndex]);
+        const more = current.itemIndex < realmItems().length - 1;
+        const mix = current.realm === "colors" && current.level === 1 ? mixing[details.id] : null;
+        let mixHtml = "";
+        if (mix) {
+          const left = colors.find((color) => color.id === mix[0]);
+          const right = colors.find((color) => color.id === mix[1]);
+          mixHtml = `<div class="mix-scene" aria-label="${left.name} más ${right.name} se convierte en ${details.label}"><span class="paint" style="background:${left.hex}"></span><span class="paint plus">+</span><span class="paint" style="background:${right.hex}"></span><span class="paint plus">→</span><span class="paint paint-result" style="background:${details.hex}"></span></div>`;
+        }
+        setScreen(`<section class="screen game-card">${levelHeader()}<h2>¡Mira qué bonito!</h2><div class="showcase" role="button" tabindex="0" id="learnItem" aria-label="${details.label}; tocar para escuchar"><div class="showcase-emoji">${details.emoji}</div><div class="showcase-label">${escapeHtml(details.title)}</div></div>${mixHtml}<p class="speech" id="feedback">${fairy} ${escapeHtml(details.label)}</p><p class="hint-text">Toca el dibujo para escucharlo otra vez</p><div class="screen-controls"><button class="home-small" id="backHome" aria-label="Volver al menú">🏠</button>${more ? '<button class="primary-button" id="nextItem">Siguiente ✨</button>' : '<button class="primary-button" id="goPractice">¡A jugar! 🌟</button>'}</div></section>`, true);
+        const replay = () => speak(details.label, details.file);
+        const learnItem = $("#learnItem");
+        learnItem.addEventListener("click", replay);
+        learnItem.addEventListener("keydown", (event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); replay(); } });
+        $("#backHome").addEventListener("click", showMenu);
+        const next = $("#nextItem");
+        if (next) next.addEventListener("click", () => { current.itemIndex++; renderPresentation(); });
+        const go = $("#goPractice");
+        if (go) go.addEventListener("click", () => { current.phase = "practice"; current.practiceCount = 0; showTask("practice"); });
+        speak(details.label, details.file);
+      }
+      function chooseThree(pool, answer) {
+        const extras = pool.filter((entry) => entry !== answer).sort(() => Math.random() - 0.5).slice(0, 2);
+        return [answer, ...extras].sort(() => Math.random() - 0.5);
+      }
+      function numberOptions(answer) {
+        const pool = numberLevels[current.level];
+        const near = [answer - 1, answer + 1, answer - 2, answer + 2].filter((number) => pool.includes(number) && number !== answer);
+        const decoys = [...new Set(near.concat(pool.filter((number) => number !== answer)))].slice(0, 2);
+        return [answer, ...decoys].sort(() => Math.random() - 0.5);
+      }
+      function renderOptions(items) {
+        return `<div class="option-grid">${items.map((item) => `<button class="option" data-answer="${escapeHtml(item.id)}" aria-label="${escapeHtml(item.label)}">${item.visual}</button>`).join("")}</div>`;
+      }
+      function showTask(mode) {
+        current.phase = mode;
+        current.attempts = 0;
+        let answer;
+        let options;
+        let taskHtml = "";
+        let prompt;
+        let promptFile;
+        if (current.realm === "numbers") {
+          const group = numberLevels[current.level];
+          answer = group[Math.floor(Math.random() * group.length)];
+          const qty = Math.min(answer, 20);
+          prompt = `¿Cuántas estrellitas hay? Vamos a contarlas juntas.`;
+          promptFile = "pregunta_contar.mp3";
+          taskHtml = `<div class="object-row" aria-label="${qty} estrellitas">${Array.from({length: qty}, () => '<span class="count-object" aria-hidden="true">⭐</span>').join("")}</div>`;
+          options = numberOptions(answer).map((number) => ({ id: String(number), label: numberWords[number], visual: number }));
+          answer = String(answer);
+        } else if (current.realm === "letters") {
+          const all = realmItems();
+          const id = all[Math.floor(Math.random() * all.length)];
+          const [word, emoji] = letterInfo[id];
+          answer = id;
+          prompt = `¿Cuál es la letra ${id.toUpperCase()}? ${id.toUpperCase()} de ${word}.`;
+          taskHtml = `<div class="object-row"><span class="illustration" aria-hidden="true">${emoji}</span></div>`;
+          const choices = chooseThree(all, id);
+          options = choices.map((letter) => ({ id: letter, label: letter.toUpperCase(), visual: letter.toUpperCase() }));
+        } else {
+          const ids = realmItems();
+          const id = ids[Math.floor(Math.random() * ids.length)];
+          const color = colors.find((entry) => entry.id === id);
+          answer = id;
+          prompt = `Toca el color ${color.name}.`;
+          taskHtml = `<div class="object-row"><span class="illustration">${color.emoji}</span></div>`;
+          options = chooseThree(ids, id).map((colorId) => {
+            const choice = colors.find((entry) => entry.id === colorId);
+            return { id: choice.id, label: choice.name, visual: `<span class="paint" style="display:block;margin:auto;background:${choice.hex}"></span>` };
+          });
+        }
+        current.correctAnswer = answer;
+        const round = mode === "mission" ? current.missionIndex + 1 : current.practiceCount + 1;
+        const heading = mode === "mission" ? `Misión final · ${round} de 3` : `Practicamos · ${round} de 3`;
+        setScreen(`<section class="screen game-card">${levelHeader()}<h2>${heading}</h2><p class="speech">${fairy} ${current.realm === "numbers" ? "Cuenta con calma, princesa." : "Escucha y elige, princesa."}</p>${taskHtml}${renderOptions(options)}<p class="message" id="feedback" aria-live="polite">¡Tú puedes! ✨</p><div class="screen-controls"><button class="home-small" id="backHome" aria-label="Volver al menú">🏠</button></div></section>`, true);
+        $("#backHome").addEventListener("click", showMenu);
+        main.querySelectorAll("[data-answer]").forEach((button) => button.addEventListener("click", () => checkAnswer(button)));
+        speak(prompt, promptFile);
+      }
+      function checkAnswer(button) {
+        const feedback = $("#feedback");
+        if (button.dataset.answer === current.correctAnswer) {
+          button.classList.add("selected");
+          feedback.textContent = "¡Qué bella, princesa! ¡Lo lograste, mi amor! ✨";
+          speak("¡Qué bella, princesa! ¡Lo lograste, mi amor!", "acierto.mp3");
+          main.querySelectorAll("[data-answer]").forEach((option) => { option.disabled = true; });
+          setTimeout(() => {
+            if (current.phase === "practice") {
+              current.practiceCount++;
+              if (current.practiceCount >= 3) renderMissionIntro();
+              else showTask("practice");
+            } else {
+              current.missionIndex++;
+              if (current.missionIndex >= 3) completeLevel();
+              else showTask("mission");
+            }
+          }, 1000);
+          return;
+        }
+        current.attempts++;
+        feedback.textContent = current.attempts >= 3 ? "No pasa nada, princesa. Vamos a ver juntitas ✨" : "Casi, inténtalo otra vez. ¡Tú puedes! 💖";
+        speak(current.attempts >= 3 ? "No pasa nada, princesa. Vamos a ver juntitas." : "Casi, inténtalo otra vez. Vamos otra vez, tú puedes!", "intentalo_otra_vez.mp3");
+        if (current.attempts >= 3) {
+          current.needsReview = true;
+          progress.review = Array.from(new Set(progress.review.concat(`${current.realm}-${current.level + 1}`)));
+          saveProgress();
+          const correct = main.querySelector(`[data-answer="${CSS.escape(current.correctAnswer)}"]`);
+          if (correct) correct.classList.add("hint");
+          main.querySelectorAll("[data-answer]").forEach((option) => { option.disabled = true; });
+          setTimeout(() => {
+            if (current.phase === "practice") {
+              current.practiceCount++;
+              if (current.practiceCount >= 3) renderMissionIntro();
+              else showTask("practice");
+            } else {
+              current.missionIndex++;
+              if (current.missionIndex >= 3) completeLevel();
+              else showTask("mission");
+            }
+          }, 1400);
+        }
+      }
+      function renderMissionIntro() {
+        current.phase = "mission";
+        setScreen(`<section class="screen game-card">${levelHeader()}<div class="fairy-scene" aria-hidden="true"><div class="fairy-glow"></div><div class="fairy">${fairy}</div></div><h2>¡Llegó la misión final!</h2><p class="speech">Tres estrellitas y una sorpresa te esperan. ¡Vamos, princesa!</p><div class="screen-controls"><button class="home-small" id="backHome" aria-label="Volver al menú">🏠</button><button class="primary-button" id="startMission">¡Empezar! ✨</button></div></section>`, true);
+        $("#backHome").addEventListener("click", showMenu);
+        $("#startMission").addEventListener("click", () => { current.missionIndex = 0; showTask("mission"); });
+        speak("¡Llegó la misión final! Tres estrellitas y una sorpresa te esperan. ¡Vamos, princesa!", "instruccion_mision.mp3");
+      }
+      function completeLevel() {
+        const key = `${current.realm}-${current.level + 1}`;
+        if (!progress.stars.includes(key)) progress.stars.push(key);
+        const realm = realms[current.realm];
+        const gift = realm.gifts[current.level] || "✨";
+        const giftName = `${realm.levelNames[current.level]} de Aimar`;
+        if (!progress.collection.some((item) => item.key === key)) progress.collection.push({ key, icon: gift, name: giftName });
+        progress.levels[current.realm] = Math.min(current.level + 1, levelsFor(current.realm).length - 1);
+        if (current.needsReview) {
+          progress.review = Array.from(new Set(progress.review.concat(key)));
+        } else {
+          progress.review = progress.review.filter((entry) => entry !== key);
+        }
+        saveProgress();
+        const canAdvance = current.level < levelsFor(current.realm).length - 1;
+        setScreen(`<section class="screen game-card"><div class="progress"><span class="progress-star on">★</span><span class="progress-star on">★</span><span class="progress-star on">★</span></div><div class="fairy-scene" aria-hidden="true"><div class="fairy-glow"></div><div class="fairy">${fairy}</div></div><h2>¡Lo lograste, mi amor!</h2><p class="speech">¡Nivel completado! Ganaste un regalito para tu baúl.</p><div class="reward">${gift}</div><div class="screen-controls"><button class="home-small" id="backHome" aria-label="Volver al menú">🏠</button><button class="primary-button" id="continueButton">${canAdvance ? "¡Seguir jugando! ✨" : "¡Volver al reino! 🏰"}</button></div></section>`, true);
+        $("#backHome").addEventListener("click", showMenu);
+        $("#continueButton").addEventListener("click", () => {
+          if (canAdvance) startRealm(current.realm);
+          else showMenu();
+        });
+        speak("¡Lo lograste, mi amor! ¡Nivel completado! Ganaste un regalito para tu baúl.", "nivel_completo.mp3");
+      }
+      if ("serviceWorker" in navigator && location.protocol !== "file:") {
+        window.addEventListener("load", () => navigator.serviceWorker.register("service-worker.js").catch((error) => console.warn("No se pudo activar el modo sin conexión.", error)));
+      }
+      showMenu();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "name": "El Reino Mágico de la Princesa Aimar",
+  "short_name": "Reino de Aimar",
+  "description": "Una aventura mágica de números, letras y colores.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f7edff",
+  "theme_color": "#f8e9ff",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
